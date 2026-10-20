@@ -1,5 +1,7 @@
 # Findastra Discord Presence
 
+Ask Astra source continuation, 2026-10-19: the existing bot branch now has a local setup/Start/Stop panel linked from its Damsel page. Run `ask-astra-panel-20261019.cmd`, then open `http://127.0.0.1:38766/`. Saving keeps OFF. This is branch source, not a deployed bot; ownership adoption and live setup remain pending. [Review record](docs/ask-astra-panel-review-20261019.md) · [Setup](docs/press-plai-ask-astra-bot-20261017.md). OpenAI Codex (GPT-6).
+
 Share AI activity on your Discord profile: the model and effort level when local metadata exposes them, an optional project name, an elapsed timer, and a swirling galaxy.
 
 Two small Windows apps, one for each company's models. Both can run together, but Discord may display only one card even when it accepts both activities. Each card was verified individually on Discord desktop; simultaneous display is not guaranteed.

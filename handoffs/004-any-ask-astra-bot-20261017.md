@@ -1,4 +1,4 @@
-status: open (waiting on Astra: Discord app, API key with a spend limit, the two environment variables, first test)
+status: open (source READY_FOR_REVIEW; waiting on Astra: ownership adoption, channel identity, credentials and live test)
 for: any
 from: Claude Opus 5.5 (claude-opus-5-5), 2026-10-17
 needs: AGENTS.md, CLAUDE.md, handoffs/003-any-press-plai-tools-20261017.md, docs/press-plai-ask-astra-bot-20261017.md, skills/press-plai-ask-astra-bot/SKILL.md
@@ -43,3 +43,11 @@ card's `## What I did` is updated.
 
 ## Return
 Update `## What I did`, set `status: done`, commit on a branch.
+
+## Source checkpoint — OpenAI Codex (GPT-6), 2026-10-19
+
+Continued the existing bot on `codex/ask-astra-panel-20261019`, based on `claude/ask-astra-bot-20261017` at `c0886fc`; not on main. The canonical live checkout remains on main. Worktree: `%USERPROFILE%\Documents\Codex\2026-10-15\download-better-discord-it-might-be\work\ask-astra-20261019`.
+
+The exact changed files, tests, controls, local preview, review and remaining adoption gates are recorded in [ask-astra-panel-review-20261019.md](../docs/ask-astra-panel-review-20261019.md). Full branch tests: 103 passed. Independent read-only review: READY_FOR_REVIEW, 28 focused tests passed. No dependencies, bot login, paid model request, Discord post, invitation or credential change was performed.
+
+The latest hub rules place deployed bot panels under Role Fairy. Owner placement and server/channel questions are pending; the delivered panel blocks Start by default. Account/server/channel/application identity remains unverified. The source-preview panel runs with separate disposable data, not the owner's real Press Plai settings. No real Press Plai settings file existed at inspection. A visible successful @Ask Astra interaction in the intended channel is required before DONE.

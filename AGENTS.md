@@ -1,5 +1,7 @@
 # Discord Damsel
 
+Ask Astra source preparation by OpenAI Codex (GPT-6), 2026-10-19: local setup panel, verified bot destination, runtime OFF checks and process lifecycle tests on `codex/ask-astra-panel-20261019`. No live deployment. The newer hub policy places deployed bot panels under Role Fairy; adoption remains pending Astra's decision. See `docs/ask-astra-panel-review-20261019.md`.
+
 Part of Astra's Pet Apps. Public credit: Astra.
 
 **Before any work, read in full:** this repo's `AGENTS.md`, `CLAUDE.md`, every `SKILL.md` on every

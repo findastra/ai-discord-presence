@@ -1,76 +1,46 @@
-// Discord Tower's Ask Astra bot (tool press-plai-ask-astra-bot): members @ it in Press Plai's #ask-astra-bot and
-// Claude answers. Chat only: it has no tools, reads no files and runs no commands, so nobody can talk it into
-// touching Astra's PC. The rules live in rules-20261017.mjs; this file connects them to Discord and Anthropic.
-//
-// Secrets come from two environment variables (never from this repo): ASK_ASTRA_DISCORD_TOKEN, ASK_ASTRA_ANTHROPIC_API_KEY.
-// Everything else: %LOCALAPPDATA%\astras-pet-os\discord-tower\press-plai\settings.json. Setup: docs/press-plai-ask-astra-bot-20261017.md
-import { Client, Events, GatewayIntentBits } from 'discord.js';
-import Anthropic from '@anthropic-ai/sdk';
-import {
-  TOKEN_VAR, KEY_VAR, settingsDir, ensureBotSettings, problems, shouldAnswer, cleanQuestion,
-  createLimiter, limitMessage, systemPrompt, buildRequest, replyText, splitReply,
-} from './rules-20261017.mjs';
-
-const { file, bot } = ensureBotSettings(settingsDir());
-const blockers = problems(bot);
-if (blockers.length) {
-  console.log(`Ask Astra bot did not start. Settings: ${file}\n- ${blockers.join('\n- ')}`);
-  process.exit(1);
+// Ask Astra: official Discord bot, chat only. OpenAI Codex (GPT-6), 2026-10-19.
+import { TOKEN_VAR, KEY_VAR, settingsDir, ensureBotSettings, readBotSettings, problems, systemPrompt } from './rules-20261017.mjs';
+import { createResponder, verifyDestination, acquireSingleInstance } from './runtime-20261019.mjs';
+const report = value => { if (process.send && process.connected) process.send(value, () => {}); };
+let discord, instance;
+const hadIPC = typeof process.send === 'function';
+const stop = () => { discord?.destroy(); instance?.close(); report({ state: 'stopped' }); process.exit(0); };
+process.on('SIGINT', stop); process.on('SIGTERM', stop); process.on('disconnect', stop);
+process.on('message', message => { if (message === 'stop') stop(); });
+try {
+  if (process.env.ASK_ASTRA_DEPLOYMENT_APPROVED !== 'yes') throw new Error('Deployment is not approved.');
+  const { file, bot } = ensureBotSettings(process.env.ASK_ASTRA_DATA_DIR || settingsDir());
+  if (problems(bot).length) throw new Error('Setup is incomplete.');
+  instance = await acquireSingleInstance();
+  const [{ Client, Events, GatewayIntentBits, PermissionFlagsBits: P }, { default: Anthropic }] = await Promise.all([
+    import('discord.js'), import('@anthropic-ai/sdk'),
+  ]);
+  const anthropic = new Anthropic({ apiKey: process.env[KEY_VAR], maxRetries: 0, timeout: 60_000 });
+  discord = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages] });
+  const current = () => readBotSettings(file);
+  discord.on('error', () => report({ error: 'Discord connection failed.' }));
+  discord.once(Events.ClientReady, async c => {
+    try {
+      const channel = await c.channels.fetch(bot.channel_id);
+      const permissions = channel?.permissionsFor?.(c.user);
+      const destination = verifyDestination(bot, { isBot: c.user.bot, applicationId: c.application.id }, {
+        id: channel?.id, guildId: channel?.guildId, name: channel?.name, type: channel?.type,
+        admin: permissions?.has(P.Administrator), manageRoles: permissions?.has(P.ManageRoles),
+        manageChannels: permissions?.has(P.ManageChannels), manageGuild: permissions?.has(P.ManageGuild),
+        canView: permissions?.has(P.ViewChannel), canSend: permissions?.has(P.SendMessages),
+        canReadHistory: permissions?.has(P.ReadMessageHistory), canSendThreads: permissions?.has(P.SendMessagesInThreads),
+      });
+      if (current().on !== true) return stop();
+      discord.on(Events.MessageCreate, createResponder({ bot, botId: c.user.id, prompt: systemPrompt(), readCurrent: current,
+        request: request => anthropic.messages.create(request), report, log: event => console.log('Ask Astra: ' + event) }));
+      report({ state: 'ready', ...destination });
+      console.log('Ask Astra: verified bot and destination; mention-only replies enabled.');
+    } catch { report({ state: 'failed', error: 'Bot identity, channel or permissions verification failed.' }); discord.destroy(); instance.close(); process.exitCode = 1; }
+  });
+  if (hadIPC && !process.connected) throw new Error('The owner panel disconnected during startup.');
+  await discord.login(process.env[TOKEN_VAR]);
+} catch {
+  report({ state: 'failed', error: 'Start failed. Check setup, dependencies and credentials in the local panel.' });
+  console.error('Ask Astra did not start. Check the local panel setup; no credentials or provider error bodies are logged.');
+  discord?.destroy(); instance?.close(); process.exitCode = 1;
 }
-
-const anthropic = new Anthropic({ apiKey: process.env[KEY_VAR] });
-const prompt = systemPrompt();
-const limiter = createLimiter(bot);
-const quiet = { parse: [], repliedUser: false };   // never pings anyone, including @everyone written in an answer
-
-// No privileged intents: Discord still delivers the text of messages that @mention the bot.
-const discord = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages] });
-
-discord.once(Events.ClientReady, (c) => {
-  console.log(`Ask Astra bot is on as ${c.user.tag}, answering in channel ${bot.channel_id} with ${bot.model} (effort ${bot.effort}).`);
-  console.log('Close this window or press Ctrl+C to turn it off.');
-});
-
-discord.on(Events.MessageCreate, async (message) => {
-  const mentionsBot = message.mentions.has(discord.user, { ignoreEveryone: true, ignoreRoles: true });
-  if (!shouldAnswer({ authorIsBot: message.author.bot, channelId: message.channelId, parentId: message.channel.parentId, mentionsBot }, bot)) return;
-
-  const question = cleanQuestion(message.content, discord.user.id);
-  if (!question) return void message.reply({ content: 'Ask me something after the @.', allowedMentions: quiet });
-  const turn = limiter.take(message.author.id);
-  if (!turn.ok) return void message.reply({ content: limitMessage(turn), allowedMentions: quiet });
-
-  try {
-    await message.channel.sendTyping();
-    let replyTo;
-    if (message.reference?.messageId) {
-      const ref = await message.fetchReference().catch(() => null);
-      if (ref?.content) replyTo = { author: ref.author.id === discord.user.id ? 'you' : ref.member?.displayName ?? ref.author.username, content: ref.content };
-    }
-    const asker = message.member?.displayName ?? message.author.username;
-    const response = await anthropic.beta.messages.create(buildRequest(bot, prompt, { asker, question, replyTo }));
-    const [first, ...more] = splitReply(replyText(response));
-    await message.reply({ content: first, allowedMentions: quiet });
-    for (const part of more) await message.channel.send({ content: part, allowedMentions: quiet });
-    const u = response.usage;
-    console.log(`${new Date().toLocaleTimeString()} answered ${message.author.username} (${response.model}, ${u.input_tokens} in, ${u.output_tokens} out)`);
-  } catch (error) {
-    console.log(`${new Date().toLocaleTimeString()} failed for ${message.author.username}: ${describe(error)}`);
-    await message.reply({ content: 'Something went wrong on my side. Try again in a bit.', allowedMentions: quiet }).catch(() => {});
-  }
-});
-
-// Plain words for the console. Messages from the SDK never contain the key.
-function describe(error) {
-  if (error instanceof Anthropic.AuthenticationError) return `the Anthropic API key was rejected (check ${KEY_VAR})`;
-  if (error instanceof Anthropic.PermissionDeniedError) return 'the API key may not use this model';
-  if (error instanceof Anthropic.RateLimitError) return 'Anthropic rate limit, try again shortly';
-  if (error instanceof Anthropic.BadRequestError) return `Anthropic refused the request (${error.message}); out of credit or spend limit reached?`;
-  if (error instanceof Anthropic.APIError) return `Anthropic error ${error.status}: ${error.message}`;
-  return error?.message ?? String(error);
-}
-
-discord.login(process.env[TOKEN_VAR]).catch((error) => {
-  console.log(`Discord did not accept the bot token (check ${TOKEN_VAR}): ${error.message}`);
-  process.exit(1);
-});

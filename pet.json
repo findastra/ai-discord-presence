@@ -15,5 +15,19 @@
   "version": "0.1.1-20261008-pets",
   "source": "https://github.com/findastra/findastra-discord-presence/tree/v0.1.1-20261008-pets",
   "built_with": "OpenAI Codex (GPT-6), 2026-10-08",
-  "desktop_pet": "desktop-pet-20261011.json"
+  "desktop_pet": "desktop-pet-20261011.json",
+  "tools": [
+    {
+      "name": "press-plai-ask-astra-bot",
+      "label": "discord-tower-v1.0-press-plai-ask-astra-bot-v1.0",
+      "version": "1.0",
+      "status": "source-prepared-not-deployed",
+      "intended_use": "Mention-only chat in the verified Press Plai ask-astra-bot channel. Bot ownership and deployment require owner review under the current Role Fairy policy.",
+      "panel": "press-plai-ask-astra-bot-panel",
+      "links": {
+        "setup": "docs/press-plai-ask-astra-bot-20261017.md",
+        "controls": "http://127.0.0.1:38766/"
+      }
+    }
+  ]
 }

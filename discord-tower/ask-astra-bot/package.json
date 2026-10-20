@@ -8,7 +8,8 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "start": "node bot-20261017.mjs"
+    "start": "node bot-20261017.mjs",
+    "panel": "node panel-server-20261019.mjs"
   },
   "license": "MIT",
   "dependencies": {

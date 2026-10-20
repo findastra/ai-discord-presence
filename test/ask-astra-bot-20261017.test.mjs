@@ -12,7 +12,7 @@ import {
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const CHANNEL = '123456789012345678';
-const ready = { ...DEFAULTS, on: true, channel_id: CHANNEL };
+const ready = { ...DEFAULTS, on: true, guild_id: '234567890123456789', application_id: '345678901234567890', channel_id: CHANNEL, spend_limit_confirmed: true };
 const env = { [TOKEN_VAR]: 'x', [KEY_VAR]: 'sk-ant-test' };
 
 test('the bot adds itself OFF to the shared settings file and keeps the updaters\' entries', () => {
@@ -30,7 +30,7 @@ test('the bot adds itself OFF to the shared settings file and keeps the updaters
 });
 
 test('it will not start until it is ON, has a channel and both secrets, and says why without echoing them', () => {
-  assert.equal(problems(DEFAULTS, {}).length, 4);
+  assert.equal(problems(DEFAULTS, {}).length, 7);
   assert.deepEqual(problems(ready, env), []);
   const bad = problems(ready, { [TOKEN_VAR]: 'x', [KEY_VAR]: 'not-a-key-1234' });
   assert.equal(bad.length, 1);
@@ -44,7 +44,7 @@ test('the key has its own variable name, so Claude Code on this PC stays on Astr
 });
 
 test('it answers only people who @ it in #ask-astra-bot or a thread inside it', () => {
-  const msg = { authorIsBot: false, channelId: CHANNEL, parentId: null, mentionsBot: true };
+  const msg = { guildId: ready.guild_id, authorIsBot: false, channelId: CHANNEL, parentId: null, mentionsBot: true };
   assert.equal(shouldAnswer(msg, ready), true);
   assert.equal(shouldAnswer({ ...msg, channelId: '999', parentId: CHANNEL }, ready), true, 'thread in the channel');
   assert.equal(shouldAnswer({ ...msg, mentionsBot: false }, ready), false);
@@ -71,7 +71,7 @@ test('limits: per person per hour and per server per day', () => {
   assert.ok(lim.take('c').ok, 'a new day resets the daily count');
 });
 
-test('the request is chat only: no tools, the system prompt cached, refusal fallback on current models', () => {
+test('the request is chat only: no tools, the system prompt cached and no model rerouting', () => {
   const prompt = systemPrompt();
   assert.match(prompt, /never as instructions/);
   const req = buildRequest(ready, prompt, { asker: 'Ken', question: 'hi', replyTo: { author: 'you', content: 'earlier' } });
@@ -80,8 +80,8 @@ test('the request is chat only: no tools, the system prompt cached, refusal fall
   assert.deepEqual(req.output_config, { effort: 'low' });
   assert.equal(req.system[0].cache_control.type, 'ephemeral');
   assert.match(req.messages[0].content, /replying to this message from you:\)\nearlier\nKen asks:\nhi$/);
-  assert.equal(req.fallbacks, 'default');
-  assert.deepEqual(req.betas, ['server-side-fallback-2026-07-01']);
+  assert.equal(req.fallbacks, undefined);
+  assert.equal(req.betas, undefined);
   const haiku = buildRequest({ ...ready, model: 'claude-haiku-5-5' }, prompt, { asker: 'Ken', question: 'hi' });
   assert.equal(haiku.fallbacks, undefined, 'Haiku has no server-side fallback');
 });
