@@ -152,3 +152,7 @@ What is not done, plainly. From the hub's [intelligence levels](https://github.c
 - **Program (L1/L2):** ✅ **Made by Astra:** *Presence Tower*: [OpenAI Discord Presence](https://github.com/findastra/findastra-discord-presence/tree/main/openai-discord-presence) and [Anthropic Discord Presence](https://github.com/findastra/findastra-discord-presence/tree/main/anthropic-discord-presence) tray apps, the [Sticker Manager](discord-tower/sticker-manager/README.md) BetterDiscord plugin and the [CLI Proxy API manager](discord-tower/cli-proxy-api/README.md); **Made by others:** Discord, BetterDiscord, CLI Proxy API
 - **Runtime (L2):** ✅ **Does:** both presence apps start at sign-in and show live Codex and Claude Code activity on Discord. No inbox
 - **Agentic harness (L3):** — not built yet
+
+## Ask Astra — owned by Role Fairy
+
+The `discord-damsel-bot-links-panel` opens [Ask Astra controls on this PC](http://127.0.0.1:38766/). Start the panel using `ask-astra-panel-20261019.cmd` in Role Fairy. Setup, process controls and bot code belong to Role Fairy; Damsel contains navigation only. Source prepared, not deployed. OpenAI Codex (GPT-6), 2026-10-19.

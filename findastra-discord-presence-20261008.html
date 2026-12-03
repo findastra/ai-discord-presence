@@ -126,6 +126,13 @@
         ['CLI Proxy API', 'router-for-me (MIT)', 'v8.0.33 downloaded to quarantine and checksum-verified; not installed, never run.', 'https://github.com/router-for-me/CLIProxyAPI'],
       ]) { const tile = h('article', undefined, 'record', box); h('h3', name, '', tile); h('p', by + ' · ' + state, 'muted', tile); link(tile, 'Official page', url); }
     }
+    // Bot ownership: Role Fairy runs Ask Astra; Damsel provides navigation only.
+    { const panel = panelBox('discord-damsel-bot-links-panel');
+      const box = h('fieldset', undefined, 'tool-box', panel); h('legend', 'fairy-ring-v1.0-ask-astra-v1.0', '', box);
+      h('p', 'Ask Astra · Press Plai. Role Fairy owns and runs this bot. Its panel holds setup, status and Start/Stop. Source prepared; live replies are not verified.', 'muted', box);
+      link(box, 'Open Ask Astra panel · this PC', 'http://127.0.0.1:38766/', 'button');
+      link(box, "Role Fairy’s Pet Program", 'https://findastra.github.io/astras-pet-os/apps/pet-programs/role-fairy-20261018.html');
+      h('p', 'If the panel is closed, run ask-astra-panel-20261019.cmd in Role Fairy. Opening this link does not start the bot.', 'muted', box); }
     // discord-damsel-L2-panel (L2 Pet program). For now it holds only her connection boxes (PET-PROGRAM-FRAMEWORK.md,
     // section 3, item 6). Both are planned read-only grants in the hub's system-map.json (astras-pet-os#101), through her
     // CLI Proxy API tool: Token Toucan and Proxy Axolotl show the same grants in their own READMEs.

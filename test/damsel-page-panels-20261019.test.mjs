@@ -36,7 +36,7 @@ function openPage() {
 
 test('every panel is a details.panel that starts open, with only its label in the summary', () => {
   const { panels } = openPage();
-  assert.deepEqual(panels.map((p) => text(p.children[0])), ['discord-damsel-servers-panel', 'discord-damsel-L2-panel']);
+  assert.deepEqual(panels.map((p) => text(p.children[0])), ['discord-damsel-servers-panel', 'discord-damsel-bot-links-panel', 'discord-damsel-L2-panel']);
   for (const p of panels) {
     assert.equal(p.className, 'panel');
     assert.equal(p.open, true);
@@ -68,4 +68,13 @@ test('the panel and tool box styles put the labels in the border', () => {
   assert.match(css, /\.panel>summary\{position:absolute;top:-\.8em/);
   assert.match(css, /\.tool-box\{border:1px solid/);
   assert.match(css, /\.tool-box legend\{/);
+});
+
+test('Ask Astra navigation opens the Role Fairy-owned panel without bot controls in Damsel', () => {
+  const {panels}=openPage(), panel=panels[1];
+  assert.match(text(panel), /Role Fairy owns and runs this bot/);
+  const links=all(panel).filter(e=>e.tagName==='A');
+  assert.equal(links[0].href,'http://127.0.0.1:38766/');
+  assert.match(links[1].href,/role-fairy-20261018\.html$/);
+  assert.equal(all(panel).filter(e=>e.tagName==='BUTTON').length,0);
 });

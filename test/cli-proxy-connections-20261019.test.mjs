@@ -115,9 +115,9 @@ test('connection boxes have a border colour of their own, not the tool boxes\' c
   assert.notEqual(connection.toLowerCase(), tool.toLowerCase());
 });
 
-test('no new local addresses: the page names only the ports it already had', () => {
+test('local addresses are limited to presence, proxy and the Role Fairy bot panel', () => {
   const ports = [...new Set([...page.matchAll(/127\.0\.0\.1:(\d+)/g)].map((m) => Number(m[1])))].sort((a, b) => a - b);
-  assert.deepEqual(ports, [8317, 38761, 38762, 38763]);
+  assert.deepEqual(ports, [8317, 38761, 38762, 38763, 38766]);
   const panel = script.slice(script.indexOf('discord-damsel-L2-panel'), script.indexOf("checklist('Presence checklist'"));
   assert.doesNotMatch(panel, /127\.0\.0\.1|localhost|:\d{4,5}\b/);
 });
